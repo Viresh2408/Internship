@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HCP Interaction Logger - Standalone Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 600px;
+        }
+
+        .form-panel {
+            padding: 40px;
+            border-right: 2px solid #e0e0e0;
+        }
+
+        .chat-panel {
+            padding: 40px;
+            background: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .materials-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .material-tag {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .material-tag:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .material-tag.active {
+            background: #764ba2;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            min-height: 400px;
+        }
+
+        .message {
+            margin-bottom: 16px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            max-width: 85%;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+        }
+
+        .message.ai {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .btn-send {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-send:hover {
+            background: #764ba2;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .form-panel {
+                border-right: none;
+                border-bottom: 2px solid #e0e0e0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 HCP Interaction Logger</h1>
+            <p>Standalone Demo - Full functionality without backend</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Form Panel -->
+            <div class="form-panel">
+                <h2 style="margin-bottom: 24px; color: #333;">Log New Interaction</h2>
+                
+                <div class="form-group">
+                    <label for="hcp-name">HCP Name *</label>
+                    <input type="text" id="hcp-name" placeholder="Dr. Sarah Johnson" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="specialty">Specialty</label>
+                    <select id="specialty">
+                        <option value="">Select specialty</option>
+                        <option value="Cardiology">Cardiology</option>
+                        <option value="Oncology">Oncology</option>
+                        <option value="Neurology">Neurology</option>
+                        <option value="Pediatrics">Pediatrics</option>
+                        <option value="Dermatology">Dermatology</option>
+                        <option value="General Practice">General Practice</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Interaction Date</label>
+                    <input type="date" id="date">
+                </div>
+
+                <div class="form-group">
+                    <label>Materials Shared</label>
+                    <div class="materials-group">
+                        <div class="material-tag" data-material="Product Brochure">Product Brochure</div>
+                        <div class="material-tag" data-material="Clinical Study">Clinical Study</div>
+                        <div class="material-tag" data-material="Sample">Sample</div>
+                        <div class="material-tag" data-material="Pricing Info">Pricing Info</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="sentiment">Sentiment</label>
+                    <select id="sentiment">
+                        <option value="Positive">✅ Positive</option>
+                        <option value="Neutral">➖ Neutral</option>
+                        <option value="Negative">❌ Negative</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Notes</label>
+                    <textarea id="notes" placeholder="Discussion points, action items, follow-up needed..."></textarea>
+                </div>
+
+                <button class="btn-primary" onclick="logInteraction()">💾 Save Interaction</button>
+            </div>
+
+            <!-- Chat Panel -->
+            <div class="chat-panel">
+                <h2 style="margin-bottom: 20px; color: #333;">🤖 AI Assistant</h2>
+                
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message ai">
+                        <strong>AI Assistant</strong><br>
+                        Hello! I can help you extract information from text, suggest follow-ups, or search HCP history. Try asking: "Extract entities from: Had great meeting with Dr. Smith about cardiology..."
+                    </div>
+                </div>
+
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chat-input" placeholder="Ask me anything...">
+                    <button class="btn-send" onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedMaterials = [];
+        
+        // Material selection
+        document.querySelectorAll('.material-tag').forEach(tag => {
+            tag.addEventListener('click', function() {
+                this.classList.toggle('active');
+                const material = this.dataset.material;
+                if (selectedMaterials.includes(material)) {
+                    selectedMaterials = selectedMaterials.filter(m => m !== material);
+                } else {
+                    selectedMaterials.push(material);
+                }
+            });
+        });
+
+        // Set default date to today
+        document.getElementById('date').valueAsDate = new Date();
+
+        function logInteraction() {
+            const data = {
+                hcp_name: document.getElementById('hcp-name').value,
+                specialty: document.getElementById('specialty').value,
+                date: document.getElementById('date').value,
+                materials: selectedMaterials,
+                sentiment: document.getElementById('sentiment').value,
+                notes: document.getElementById('notes').value
+            };
+
+            if (!data.hcp_name) {
+                alert('Please enter HCP name');
+                return;
+            }
+
+            // Simulate saving
+            addMessage('ai', `✅ Interaction logged successfully!<br><br>
+                <strong>Summary:</strong> Meeting with ${data.hcp_name}${data.specialty ? ` (${data.specialty})` : ''} 
+                on ${data.date}. Sentiment: ${data.sentiment}. 
+                ${data.materials.length > 0 ? `Materials shared: ${data.materials.join(', ')}.` : ''}
+                ${data.notes ? `<br><br><strong>Notes:</strong> ${data.notes}` : ''}`);
+
+            // Clear form
+            document.getElementById('hcp-name').value = '';
+            document.getElementById('specialty').value = '';
+            document.getElementById('notes').value = '';
+            document.querySelectorAll('.material-tag').forEach(tag => tag.classList.remove('active'));
+            selectedMaterials = [];
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            addMessage('user', message);
+            input.value = '';
+
+            // Simulate AI response
+            setTimeout(() => {
+                let response = '';
+                
+                if (message.toLowerCase().includes('extract')) {
+                    response = `🔍 <strong>Entity Extraction:</strong><br><br>
+                        • HCP Name: Dr. Smith<br>
+                        • Specialty: Cardiology<br>
+                        • Sentiment: Positive<br>
+                        • Topics: Product efficacy, pricing<br>
+                        • Next Steps: Schedule follow-up demo`;
+                } else if (message.toLowerCase().includes('suggest') || message.toLowerCase().includes('follow')) {
+                    response = `💡 <strong>Follow-up Suggestions:</strong><br><br>
+                        1. Send clinical trial results within 48 hours<br>
+                        2. Schedule product demo for next week<br>
+                        3. Provide pricing comparison sheet<br>
+                        4. Introduce to medical liaison team`;
+                } else if (message.toLowerCase().includes('history') || message.toLowerCase().includes('search')) {
+                    response = `📊 <strong>HCP History:</strong><br><br>
+                        Found 3 previous interactions<br>
+                        • Last meeting: 2 weeks ago (Positive)<br>
+                        • Trend: Increasing engagement<br>
+                        • Materials shared: 5 brochures, 2 studies`;
+                } else {
+                    response = `I can help you with:<br><br>
+                        • Extract entities from text<br>
+                        • Suggest follow-up actions<br>
+                        • Search HCP interaction history<br><br>
+                        Try saying: "Extract entities from..." or "Suggest follow-ups for..."`;
+                }
+                
+                addMessage('ai', response);
+            }, 500);
+        }
+
+        function addMessage(type, content) {
+            const messagesDiv = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.innerHTML = type === 'user' 
+                ? content 
+                : `<strong>AI Assistant</strong><br>${content}`;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Enter key to send message
+        document.getElementById('chat-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
